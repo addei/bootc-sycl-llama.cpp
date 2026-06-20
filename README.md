@@ -123,6 +123,9 @@ The result is written under `./output/` — the ISO at
    LLAMA_NGL=99
    LLAMA_CTX=8192
    LLAMA_FLASH_ATTN=on
+   LLAMA_CTK=q8_0
+   LLAMA_CTV=q8_0
+   LLAMA_NO_MMAP=true
    LLAMA_TEMP=1.0
    LLAMA_TOP_P=0.95
    LLAMA_TOP_K=64

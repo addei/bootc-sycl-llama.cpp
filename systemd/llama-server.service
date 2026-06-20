@@ -25,6 +25,9 @@ ExecStart=/opt/llama.cpp/build-sycl/bin/llama-server \
     -ngl ${LLAMA_NGL} \
     -c ${LLAMA_CTX} \
     -fa ${LLAMA_FLASH_ATTN} \
+    -ctk ${LLAMA_CTK} \
+    -ctv ${LLAMA_CTV} \
+    --no-mmap \
     --temp ${LLAMA_TEMP} \
     --top-p ${LLAMA_TOP_P} \
     --top-k ${LLAMA_TOP_K} \
