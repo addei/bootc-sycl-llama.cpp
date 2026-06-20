@@ -1,0 +1,15 @@
+[Unit]
+Description=Add login users to GPU access groups (render, video) on first boot
+# Idempotent guard so it only runs once; the script writes this on success.
+ConditionPathExists=!/var/lib/llama/.gpu-groups-applied
+# Groups come from sysusers.d; /var/lib/llama from tmpfiles. Run after both.
+After=systemd-sysusers.service systemd-tmpfiles-setup.service
+Wants=systemd-sysusers.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/libexec/llama-gpu-groups-setup
+
+[Install]
+WantedBy=multi-user.target

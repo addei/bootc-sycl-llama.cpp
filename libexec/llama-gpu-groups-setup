@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Add all human login users (UID 1000-59999) to the GPU access groups (render,
+# video) so they can use /dev/dri directly (clinfo, llama-cli, ...).
+#
+# These groups can't be assigned to the install user via config.toml because
+# they don't exist in the Anaconda installer environment, so we reconcile them
+# here on first boot instead. The llama-server.service does not depend on this
+# (it gets GPU access via its own SupplementaryGroups).
+set -euo pipefail
+
+guard=/var/lib/llama/.gpu-groups-applied
+mkdir -p "$(dirname "$guard")"
+
+while IFS=: read -r name _ uid _ _ _ shell; do
+    [ "$uid" -ge 1000 ] && [ "$uid" -lt 60000 ] || continue
+    case "$shell" in
+        */nologin | */false) continue ;;
+    esac
+    usermod -aG render,video "$name" || true
+done < /etc/passwd
+
+touch "$guard"

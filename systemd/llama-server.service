@@ -1,0 +1,45 @@
+[Unit]
+Description=llama.cpp server (Intel GPU, SYCL; validated on Arc Pro B70)
+Documentation=https://github.com/ggml-org/llama.cpp
+After=network-online.target
+Wants=network-online.target
+# Don't start until a model has been staged.
+ConditionPathExistsGlob=/var/lib/llama/models/*.gguf
+
+[Service]
+Type=simple
+# Run as a dedicated unprivileged system user (created via sysusers.d) rather
+# than root. GPU access comes from SupplementaryGroups below, not privilege.
+User=llama
+Group=llama
+EnvironmentFile=/etc/llama/llama-server.env
+Environment=ONEAPI_DEVICE_SELECTOR=level_zero:gpu
+# Allow single device allocations larger than 4 GiB. The Level Zero / Unified
+# Runtime default caps one malloc_device at 4 GiB, so loading a model whose
+# weights buffer exceeds that (e.g. a ~13 GiB q4_0 26B) fails with
+# "ggml_backend_sycl_buffer_type_alloc_buffer: can't allocate N Bytes" even
+# though plenty of VRAM is free.
+Environment=UR_L0_ENABLE_RELAXED_ALLOCATION_LIMITS=1
+ExecStart=/opt/llama.cpp/build-sycl/bin/llama-server \
+    -m ${LLAMA_MODEL} \
+    -ngl ${LLAMA_NGL} \
+    -c ${LLAMA_CTX} \
+    -fa ${LLAMA_FLASH_ATTN} \
+    --host ${LLAMA_HOST} \
+    --port ${LLAMA_PORT}
+Restart=on-failure
+RestartSec=5
+
+# GPU render node access.
+DeviceAllow=/dev/dri/renderD128 rw
+SupplementaryGroups=render video
+
+# Hardening (relaxed where GPU/host access is required).
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/llama
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
