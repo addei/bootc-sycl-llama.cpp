@@ -100,7 +100,7 @@ cp config.toml.example config.toml
 ```
 
 The result is written under `./output/` — the ISO at
-`output/bootiso/install.iso`, raw/qcow2 disks under `output/<type>/`.
+`output/bootiso/install.iso`, raw/qcow2 disks undergit pull origin main --allow-unrelated-histories --no-rebase `output/<type>/`.
 
 ## Run inference
 
