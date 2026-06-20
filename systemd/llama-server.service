@@ -25,6 +25,15 @@ ExecStart=/opt/llama.cpp/build-sycl/bin/llama-server \
     -ngl ${LLAMA_NGL} \
     -c ${LLAMA_CTX} \
     -fa ${LLAMA_FLASH_ATTN} \
+    --temp ${LLAMA_TEMP} \
+    --top-p ${LLAMA_TOP_P} \
+    --top-k ${LLAMA_TOP_K} \
+    --repeat-penalty ${LLAMA_REPEAT_PENALTY} \
+    -b ${LLAMA_BATCH} \
+    -ub ${LLAMA_UBATCH} \
+    -np ${LLAMA_PARALLEL} \
+    -t ${LLAMA_THREADS} \
+    --metrics \
     --host ${LLAMA_HOST} \
     --port ${LLAMA_PORT}
 Restart=on-failure

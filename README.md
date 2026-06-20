@@ -112,13 +112,27 @@ The result is written under `./output/` — the ISO at
    sudo curl -L -o /var/lib/llama/models/model.gguf <gguf-url>
    ```
 
-2. **Configure** the server (edit `/etc/llama/llama-server.env`):
+2. **Configure** the server:
+
+   ```bash
+   sudoedit /etc/llama/llama-server.env
+   ```
 
    ```ini
    LLAMA_MODEL=/var/lib/llama/models/model.gguf
    LLAMA_NGL=99
    LLAMA_CTX=8192
    LLAMA_FLASH_ATTN=on
+   LLAMA_TEMP=1.0
+   LLAMA_TOP_P=0.95
+   LLAMA_TOP_K=64
+   LLAMA_BATCH=512
+   LLAMA_UBATCH=512
+   LLAMA_PARALLEL=1
+   LLAMA_THREADS=4
+   LLAMA_REPEAT_PENALTY=1.0
+   LLAMA_API_KEY=
+   LLAMA_METRICS=true
    LLAMA_HOST=0.0.0.0
    LLAMA_PORT=8080
    ```
