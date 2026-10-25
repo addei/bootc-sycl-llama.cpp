@@ -119,8 +119,12 @@ The result is written under `./output/` — the ISO at
    ```
 
    ```ini
-   LLAMA_MODEL=/var/lib/llama/models/model.gguf
+   LLAMA_MODEL=/var/lib/llama/models/gemma-4-26B-A4B-it-qat-UD-Q4_K_XL.gguf
    LLAMA_NGL=99
+   LLAMA_MODEL_DRAFT=/var/lib/llama/models/gemma-4-26B-A4B-it-Q4_0-MTP.gguf
+   LLAMA_NGLD=99
+   LLAMA_SPEC_TYPE=draft-mtp
+   LLAMA_SPEC_DRAFT_N_MAX=4
    LLAMA_CTX=8192
    LLAMA_FLASH_ATTN=on
    LLAMA_CTK=q8_0

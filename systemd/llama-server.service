@@ -20,25 +20,33 @@ Environment=ONEAPI_DEVICE_SELECTOR=level_zero:gpu
 # "ggml_backend_sycl_buffer_type_alloc_buffer: can't allocate N Bytes" even
 # though plenty of VRAM is free.
 Environment=UR_L0_ENABLE_RELAXED_ALLOCATION_LIMITS=1
-ExecStart=/opt/llama.cpp/build-sycl/bin/llama-server \
-    -m ${LLAMA_MODEL} \
+# Inference knobs (-b/-ub, ctx, KV quant, sampling) come from the EnvironmentFile.
+# -ub defaults to 2048 there (raised from the 512 upstream default): llama-bench
+# on the B70 showed a larger physical batch speeds prompt prefill ~28% with no
+# effect on token generation. See BUILD.md "Performance tuning".
+ExecStart=/bin/bash -c 'exec /opt/llama.cpp/build-sycl/bin/llama-server \
+    -m "${LLAMA_MODEL}" \
     -ngl ${LLAMA_NGL} \
+    ${LLAMA_MODEL_DRAFT:+-md "${LLAMA_MODEL_DRAFT}"} \
+    ${LLAMA_MODEL_DRAFT:+-ngld ${LLAMA_NGLD}} \
+    ${LLAMA_MODEL_DRAFT:+--spec-type ${LLAMA_SPEC_TYPE}} \
+    ${LLAMA_MODEL_DRAFT:+--spec-draft-n-max ${LLAMA_SPEC_DRAFT_N_MAX}} \
     -c ${LLAMA_CTX} \
     -fa ${LLAMA_FLASH_ATTN} \
     -ctk ${LLAMA_CTK} \
     -ctv ${LLAMA_CTV} \
-    --no-mmap \
     --temp ${LLAMA_TEMP} \
     --top-p ${LLAMA_TOP_P} \
     --top-k ${LLAMA_TOP_K} \
     --repeat-penalty ${LLAMA_REPEAT_PENALTY} \
+    
     -b ${LLAMA_BATCH} \
     -ub ${LLAMA_UBATCH} \
     -np ${LLAMA_PARALLEL} \
     -t ${LLAMA_THREADS} \
     --metrics \
     --host ${LLAMA_HOST} \
-    --port ${LLAMA_PORT}
+    --port ${LLAMA_PORT}'
 Restart=on-failure
 RestartSec=5
 
